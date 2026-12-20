@@ -1,0 +1,46 @@
+name: MacBook app
+on:
+  push:
+    branches: [macbook-build]
+    paths:
+      - '.github/workflows/macbook.yml'
+      - 'tools/*.py'
+      - 'clients/apple/**'
+      - 'native/**'
+      - 'assets/**'
+      - 'Cargo.*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Prepare build tools
+        run: |
+          xcodebuild -version
+          rustup toolchain install stable --profile minimal
+          rustup target add --toolchain stable aarch64-apple-darwin
+          npm install --global pnpm@10.33.2
+          pnpm --dir clients/web --filter @hentai-park/source-runner... install --frozen-lockfile
+      - name: Build and verify Apple silicon app
+        env:
+          RUSTUP_TOOLCHAIN: stable
+        run: python3 tools/package_mac.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HentaiPark-MacBook
+          path: |
+            test/distribution/*-macOS-arm64.zip
+            test/distribution/*-macOS-arm64.zip.sha256
+          if-no-files-found: error
+          compression-level: 0

@@ -59,14 +59,14 @@ def verify_resources(resources, bundled):
             raise ValueError(f'应用产物内置资源内容不一致：{name}')
 
 
-def build(stage):
+def prepare_package(stage, slices):
     common = dict(os.environ, CARGO_TARGET_DIR=str(CARGO), IPHONEOS_DEPLOYMENT_TARGET='15.0',
                   MACOSX_DEPLOYMENT_TARGET='12.0')
     bindings = stage / 'bindings'
     headers = stage / 'headers'
     headers.mkdir()
     framework_inputs = []
-    for sdk, targets in SLICES.items():
+    for sdk, targets in slices.items():
         sysroot = subprocess.check_output(['xcrun', '--sdk', sdk, '--show-sdk-path'], text=True).strip()
         libraries = []
         for target in targets:
@@ -106,6 +106,11 @@ def build(stage):
     shutil.copyfile(APPLE / 'Park.xcconfig', package / 'Park.xcconfig')
     output = package / 'Generated/park_ffiFFI.xcframework'
     run('xcodebuild', '-create-xcframework', *framework_inputs, '-output', output)
+    return package, output, swift, version_file, resources
+
+
+def build(stage):
+    package, output, swift, version_file, resources = prepare_package(stage, SLICES)
     # 最终应用目标实际链接相同的 Swift 包；任一平台失败时保留原产物。
     identity = dict(line.split(' = ', 1) for line in apple_identity().splitlines())
     for platform, sdk, product_directory in (('macOS', 'macosx', 'Debug'), ('iOS', 'iphoneos', 'Debug-iphoneos'),
