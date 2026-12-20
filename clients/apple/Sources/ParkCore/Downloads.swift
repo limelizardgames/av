@@ -114,7 +114,7 @@ extension ProgressSession {
     let output = try downloadDirectory(configured: settings.downloadDirectory).appendingPathComponent("exports", isDirectory: true)
     _ = try await ExportDirectories.shared.roots(current: output, library: directory, remember: true)
     let cache = try FileManager.default.url(for: .cachesDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-    let locale = settings.language.flatMap { $0.isEmpty ? nil : $0 } ?? Locale.preferredLanguages.first ?? "en"
+    let locale = settings.language.flatMap { $0.isEmpty ? nil : $0 } ?? "en"
     return try await run { store, request in
       if let pages = pdfPages {
         guard (0...5000).contains(pages) else { throw SiteReadError.malformed }

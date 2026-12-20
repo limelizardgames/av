@@ -34,7 +34,7 @@
     func deliver(_ session: ProgressSession) async throws {
       let center = UNUserNotificationCenter.current()
       guard authorized(await center.notificationSettings()) else { return }
-      try await session.deliverSubscriptionNotifications(systemLanguage: Locale.preferredLanguages.first ?? "en") {
+      try await session.deliverSubscriptionNotifications(systemLanguage: "en") {
         id, title, body, preview in
         try await self.post(id: id, title: title, body: body, preview: preview)
       }

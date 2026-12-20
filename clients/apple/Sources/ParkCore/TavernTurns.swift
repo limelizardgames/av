@@ -59,7 +59,7 @@ public extension ProgressSession {
         let s=try await tavernServiceSettings()
         guard !endpoint.isEmpty,s.endpoint==endpoint,!s.model.isEmpty else{throw StorageError.Conflict}
         let language=try await privacySettings().language
-        let copy=try CopyCatalog(locale:language.flatMap{$0.isEmpty ? nil : $0} ?? Locale.preferredLanguages.first ?? "en",pluginJson:nil)
+        let copy=try CopyCatalog(locale:language.flatMap{$0.isEmpty ? nil : $0} ?? "en",pluginJson:nil)
         let locale=copy.locale()
         guard ["ar","en","es","ja","ko","ru","zh-Hans","zh-Hant"].contains(locale) else{throw StorageError.InvalidTavernResource}
         let bytes=try Data(contentsOf:library.resources.appendingPathComponent("worldbook_terms").appendingPathComponent(locale+".json"))

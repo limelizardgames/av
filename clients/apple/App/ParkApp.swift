@@ -122,7 +122,7 @@ struct ParkApp: App {
     @Published private(set) var failed = false
     @Published private(set) var busy = false
     private var authentication: LAContext?
-    private var copy = try? CopyCatalog(locale: Locale.preferredLanguages.first ?? "en", pluginJson: nil)
+    private var copy = try? CopyCatalog(locale: "en", pluginJson: nil)
     func tr(_ key: String) -> String { copy?.text(key: key, params: [:]) ?? key }
     var locale: String { copy?.locale() ?? "en" }
     var colorScheme: ColorScheme? {
@@ -150,7 +150,7 @@ struct ParkApp: App {
             await session.close()
             try Task.checkCancellation()
             let language = settings.language.flatMap { $0.isEmpty || $0 == "system" ? nil : $0 }
-            copy = try CopyCatalog(locale: language ?? Locale.preferredLanguages.first ?? "en", pluginJson: nil)
+            copy = try CopyCatalog(locale: language ?? "en", pluginJson: nil)
             protection.load(enabled: settings.appLock == true)
             privacy = settings
             await SubscriptionScheduler.shared.schedule(hours: settings.subscriptionHours)
@@ -225,7 +225,7 @@ struct ParkApp: App {
                 let settings = try await session.privacySettings()
                 if name == "language" {
                     let language = settings.language.flatMap { $0.isEmpty || $0 == "system" ? nil : $0 }
-                    copy = try CopyCatalog(locale: language ?? Locale.preferredLanguages.first ?? "en", pluginJson: nil)
+                    copy = try CopyCatalog(locale: language ?? "en", pluginJson: nil)
                 }
                 privacy = settings
             } catch { await session.close(); throw error }
